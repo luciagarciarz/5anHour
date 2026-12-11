@@ -1,0 +1,53 @@
+<!-- ============================================================================
+     INTERRUPTOR RECTANGULAR PERSONALIZADO (Controls/RectangularSwitch.xaml)
+     ============================================================================
+     ¿QUÉ ES ESTE ARCHIVO?
+     Es la réplica exacta 1:1 del componente 'RectangularSwitch' de tu app de Android
+     ('HomeScreen.kt' líneas 1025-1072):
+     - En lugar de usar los interruptores redondos por defecto de Windows, hemos
+       creado nuestro propio control reutilizable ('<UserControl>') con la estética
+       corporativa de 5anHour:
+       * Caja exterior ('TrackBorder'): 64px de ancho x 34px de alto, esquinas
+         redondeadas de 10px y borde verde esmeralda (#0CBC8C) de 1.5px.
+       * Pomo o tirador interior ('ThumbBorder'): cuadrado de 26x26px con esquinas
+         redondeadas de 7px que se desliza horizontalmente con una animación de 200ms.
+     ============================================================================ -->
+<UserControl x:Class="FiveAnHourWindows.Controls.RectangularSwitch"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="64"
+             Height="34"
+             Cursor="Hand"
+             MouseLeftButtonUp="OnSwitchClicked">
+    <!-- Nota sobre los atributos del <UserControl>:
+         - Width="64" Height="34": Tamaño exacto en píxeles (idéntico a 64.dp x 34.dp en Android).
+         - Cursor="Hand": Cuando el usuario pasa el ratón por encima, la flecha se convierte en la manita de pulsar.
+         - MouseLeftButtonUp="OnSwitchClicked": Equivalente a '.clickable { onCheckedChange(!checked) }' en Compose. -->
+
+    <!-- CAJA EXTERIOR DEL INTERRUPTOR (Carril / Track) -->
+    <Border x:Name="TrackBorder"
+            Width="64"
+            Height="34"
+            CornerRadius="10"
+            BorderThickness="1.5"
+            BorderBrush="#0CBC8C"
+            Background="White"
+            Padding="4,0,4,0">
+
+        <!-- POMO O TIRADOR INTERIOR DESLIZANTE (Thumb) -->
+        <Border x:Name="ThumbBorder"
+                Width="26"
+                Height="26"
+                CornerRadius="7"
+                Background="#0CBC8C"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center">
+            <!-- <TranslateTransform>: Es el equivalente en WPF a '.offset(x = thumbOffset)' de Compose.
+                 Cuando X="0", el pomo está a la izquierda (OFF).
+                 Cuando X="29", el pomo se desliza hasta el extremo derecho (ON). -->
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="ThumbTranslate" X="0" />
+            </Border.RenderTransform>
+        </Border>
+    </Border>
+</UserControl>

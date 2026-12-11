@@ -1,0 +1,104 @@
+<!-- ============================================================================
+     ARCHIVO DE CONFIGURACIÓN DEL PROYECTO (5anHourWindows.csproj)
+     ============================================================================
+     ¿QUÉ ES ESTE ARCHIVO?
+     - En Android tenías 'build.gradle.kts' y 'AndroidManifest.xml'.
+     - En la Web tenías 'package.json'.
+     - En Windows con C# y .NET tenemos este archivo '.csproj' (C# Project).
+
+     Es el "Contrato Técnico" que lee el compilador de Microsoft (.NET) para saber:
+     1. Qué tipo de programa estamos fabricando (un ejecutable de ventana para Windows).
+     2. Qué versión de .NET usamos (.NET 9).
+     3. Qué librerías visuales de Windows activamos (WPF y Windows Forms).
+     4. Qué archivos de recursos (fuentes Poppins, icono .ico/.png y los 5 vídeos MP4)
+        deben meterse dentro del programa al compilar.
+     ============================================================================ -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ==========================================================================
+       BLOQUE 1: PROPIEDADES GENERALES DEL PROGRAMA (<PropertyGroup>)
+       ========================================================================== -->
+  <PropertyGroup>
+    <!-- OutputType="WinExe":
+         Indica que queremos crear una aplicación gráfica de ventanas para Windows (.exe).
+         Si pusiéramos "Exe" a secas, Windows abriría una consola negra de comandos detrás
+         de nuestra ventana. Con "WinExe", solo se abre nuestra ventana gráfica limpia. -->
+    <OutputType>WinExe</OutputType>
+
+    <!-- TargetFramework="net9.0-windows":
+         Indica que compilamos con la versión 9.0 de Microsoft .NET específica para el
+         sistema operativo Windows (lo que nos da acceso a las APIs nativas de escritorio). -->
+    <TargetFramework>net9.0-windows</TargetFramework>
+
+    <!-- RootNamespace="FiveAnHourWindows":
+         Es el "paquete raíz" del código C# (equivalente a 'package com.luciagarciarz.a5anhour'
+         en Kotlin). Como en C# los nombres de paquetes no pueden empezar por un número ('5'),
+         internamente en el código lo llamamos 'FiveAnHourWindows'. -->
+    <RootNamespace>FiveAnHourWindows</RootNamespace>
+
+    <!-- AssemblyName="5anHour":
+         Define el nombre real que tendrá el archivo ejecutable final en tu ordenador:
+         gracias a esta línea, el archivo se llama exactamente '5anHour.exe'. -->
+    <AssemblyName>5anHour</AssemblyName>
+
+    <!-- Nullable="enable":
+         Activa la protección contra nulos ('null safety') idéntica a la de Kotlin ('String?' vs 'String').
+         Así el compilador nos avisa si una variable puede estar vacía antes de que el programa falle. -->
+    <Nullable>enable</Nullable>
+
+    <!-- ImplicitUsings="enable":
+         Importa automáticamente las librerías básicas de C# (como 'System', 'System.IO', 'System.Collections.Generic')
+         en todos los archivos para no tener que escribir veinte líneas de 'using' arriba del todo. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- UseWPF="true":
+         Activa WPF (Windows Presentation Foundation), la tecnología oficial de Microsoft para
+         dibujar pantallas nativas en Windows usando etiquetas XAML (botones, bordes redondeados,
+         sombras, animaciones y reproductor de vídeo). -->
+    <UseWPF>true</UseWPF>
+
+    <!-- UseWindowsForms="true":
+         Activa el soporte complementario de Windows Forms exclusivamente para poder usar
+         'NotifyIcon', el componente nativo que dibuja el icono de 5anHour abajo a la derecha
+         junto al reloj de Windows (Bandeja del Sistema / System Tray). -->
+    <UseWindowsForms>true</UseWindowsForms>
+
+    <!-- ApplicationIcon:
+         Asigna el icono oficial '.ico' al archivo '5anHour.exe' para que en el Escritorio,
+         en el Explorador de Archivos y en la Barra de Tareas de Windows se vea tu logo verde. -->
+    <ApplicationIcon>Assets\Images\icono_app.ico</ApplicationIcon>
+
+    <!-- IncludeAllContentForSelfExtract="true":
+         Permite que cuando empaquetemos la app en un único archivo '5anHour.exe' para subirlo
+         a tu web, los vídeos MP4 y los iconos viajen comprimidos dentro del propio '.exe'. -->
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+  </PropertyGroup>
+
+  <!-- ==========================================================================
+       BLOQUE 2: RECURSOS Y ARCHIVOS MULTIMEDIA (<ItemGroup>)
+       Equivalente a la carpeta 'res/' (font, drawable, raw) en tu proyecto Android
+       ========================================================================== -->
+  <ItemGroup>
+    <!-- <Resource>: Incrusta las fuentes tipográficas Poppins directamente dentro del código
+         compilado (.dll/.exe) para que la tipografía cargue al instante y 100% sin internet. -->
+    <Resource Include="Assets\Fonts\poppins_regular.ttf" />
+    <Resource Include="Assets\Fonts\poppins_bold.ttf" />
+
+    <!-- Incrusta también las imágenes del logotipo para que XAML las pinte desde el minuto 0 -->
+    <Resource Include="Assets\Images\icono_app.png" />
+    <Resource Include="Assets\Images\icono_app.ico" />
+
+    <!-- <Content> con CopyToOutputDirectory="PreserveNewest":
+         Copia el icono .ico (usado por NotifyIcon en la bandeja) y los 5 vídeos MP4 a la carpeta
+         de salida junto al archivo '5anHour.exe'. "PreserveNewest" solo los vuelve a copiar si cambian. -->
+    <Content Include="Assets\Images\icono_app.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+
+    <!-- Los 5 vídeos MP4 de los ejercicios (equivalente a 'res/raw/ejercicio_1.mp4' en Android) -->
+    <Content Include="Assets\Videos\*.mp4">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

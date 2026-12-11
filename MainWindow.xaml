@@ -1,0 +1,1040 @@
+<!-- ============================================================================
+     VENTANA PRINCIPAL DE 5anHour PARA WINDOWS (MainWindow.xaml)
+     ============================================================================
+     ¿QUÉ HACE ESTE ARCHIVO?
+     Es el equivalente visual en XAML a la unión de:
+       - MainActivity.kt
+       - OnboardingScreen.kt (las 5 pantallas de bienvenida)
+       - HomeScreen.kt (Cabecera, Intervalo, Notificaciones, Ejercicios,
+         Ruleta 24h WheelTimePickerDialog, Menú de Ajustes, Reproductor de Vídeo
+         ExerciseVideoDialog y Modal de Apoyo "Ayúdanos a mejorar")
+       - AboutScreen.kt (Pantalla "Acerca de 5anHour")
+     ============================================================================ -->
+<Window x:Class="FiveAnHourWindows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:FiveAnHourWindows.Controls"
+        Title="5anHour"
+        Width="640"
+        Height="640"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="#F7F8F9"
+        Icon="pack://application:,,,/Assets/Images/icono_app.ico"
+        Closing="OnWindowClosing">
+    <!-- Nota sobre el tamaño fijo de la ventana:
+         - Width="640" y Height="640": Define una ventana cuadrada de tamaño intermedio (640x640 píxeles).
+         - ResizeMode="CanMinimize": Bloquea los bordes de la ventana para que el usuario NO pueda
+           estirarla ni cambiar su tamaño con el ratón, y desactiva el botón de Maximizar (□),
+           dejando activos únicamente el botón de Minimizar (_) y el de Cerrar (X). -->
+
+    <!-- Contenedor raíz equivalente al 'Box(modifier = Modifier.fillMaxSize())' de Compose -->
+    <Grid x:Name="RootGrid" Background="#F7F8F9">
+
+        <!-- ====================================================================
+             CAPA 1: PANTALLA PRINCIPAL (HOME) - Idéntica a HomeScreen.kt
+             ==================================================================== -->
+        <ScrollViewer x:Name="HomeScrollViewer"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Visibility="Collapsed">
+            <StackPanel Margin="16,12,16,24">
+
+                <!-- 1. CABECERA: Logotipo oficial (52x52, radio 12) + Botón Menú Hamburguesa (☰) -->
+                <Grid Margin="0,4,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Logotipo oficial de la aplicación 5anHour -->
+                    <Border Grid.Column="0"
+                            Width="52"
+                            Height="52"
+                            CornerRadius="12"
+                            ClipToBounds="True">
+                        <Image Source="pack://application:,,,/Assets/Images/icono_app.png"
+                               Stretch="UniformToFill" />
+                    </Border>
+
+                    <!-- Botón de icono para abrir el menú de Ajustes (☰) -->
+                    <Border Grid.Column="2"
+                            Width="44"
+                            Height="44"
+                            CornerRadius="22"
+                            Background="Transparent"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnOpenSettingsMenuClick">
+                        <TextBlock x:Name="HamburgerIconText"
+                                   Text="☰"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   Foreground="Black"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
+
+                <!-- 2. SECCIÓN: INTERVALO (Horas de Inicio y Final) -->
+                <Border x:Name="IntervalCard"
+                        CornerRadius="16"
+                        Background="White"
+                        BorderBrush="#0CBC8C"
+                        BorderThickness="1.5"
+                        Padding="16"
+                        Margin="0,0,0,16">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.08" Color="Black" />
+                    </Border.Effect>
+                    <StackPanel>
+                        <TextBlock Text="Intervalo"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   Margin="0,0,0,12" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Columna Inicio -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="StartLabelText"
+                                           Text="Inicio"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="Black"
+                                           Margin="0,0,0,6" />
+                                <Border x:Name="StartTimeBox"
+                                        Height="48"
+                                        CornerRadius="10"
+                                        Background="White"
+                                        BorderBrush="#0CBC8C"
+                                        BorderThickness="1.5"
+                                        Padding="16,0"
+                                        Cursor="Hand"
+                                        MouseLeftButtonUp="OnStartTimeBoxClick">
+                                    <Grid>
+                                        <TextBlock x:Name="StartTimeText"
+                                                   Text="08:00"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="Black"
+                                                   VerticalAlignment="Center"
+                                                   HorizontalAlignment="Left" />
+                                        <TextBlock x:Name="StartClockIcon"
+                                                   Text="🕓"
+                                                   FontSize="16"
+                                                   Foreground="Black"
+                                                   VerticalAlignment="Center"
+                                                   HorizontalAlignment="Right" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Columna Final -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="EndLabelText"
+                                           Text="Final"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="Black"
+                                           Margin="0,0,0,6" />
+                                <Border x:Name="EndTimeBox"
+                                        Height="48"
+                                        CornerRadius="10"
+                                        Background="White"
+                                        BorderBrush="#0CBC8C"
+                                        BorderThickness="1.5"
+                                        Padding="16,0"
+                                        Cursor="Hand"
+                                        MouseLeftButtonUp="OnEndTimeBoxClick">
+                                    <Grid>
+                                        <TextBlock x:Name="EndTimeText"
+                                                   Text="16:00"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="Black"
+                                                   VerticalAlignment="Center"
+                                                   HorizontalAlignment="Left" />
+                                        <TextBlock x:Name="EndClockIcon"
+                                                   Text="🕓"
+                                                   FontSize="16"
+                                                   Foreground="Black"
+                                                   VerticalAlignment="Center"
+                                                   HorizontalAlignment="Right" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 5. SECCIÓN: NOTIFICACIONES (Sonido e Iniciar con el sistema) -->
+                <Border x:Name="NotificationsCard"
+                        CornerRadius="16"
+                        Background="White"
+                        BorderBrush="#0CBC8C"
+                        BorderThickness="1.5"
+                        Padding="16"
+                        Margin="0,0,0,16">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.08" Color="Black" />
+                    </Border.Effect>
+                    <StackPanel>
+                        <TextBlock Text="Notificaciones"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   Margin="0,0,0,12" />
+
+                        <!-- Fila 1: Sonido + Selector de tono -->
+                        <Grid Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0"
+                                        Cursor="Hand"
+                                        MouseLeftButtonUp="OnOpenSoundPickerClick"
+                                        VerticalAlignment="Center">
+                                <TextBlock x:Name="SoundLabelText"
+                                           Text="Sonido"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="Black" />
+                                <TextBlock x:Name="SelectedSoundTitleText"
+                                           Text="🎵 Predeterminado"
+                                           FontSize="12"
+                                           Foreground="#0CBC8C"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                            <controls:RectangularSwitch x:Name="SoundSwitch"
+                                                        Grid.Column="1"
+                                                        VerticalAlignment="Center"
+                                                        CheckedChanged="OnSoundSwitchChanged" />
+                        </Grid>
+
+                        <!-- Fila 2: Iniciar 5anHour al iniciar el sistema -->
+                        <Grid Margin="0,8,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock x:Name="StartWithSystemLabelText"
+                                           Text="Iniciar con el sistema"
+                                           FontSize="14"
+                                           FontWeight="Bold"
+                                           Foreground="Black" />
+                                <TextBlock Text="iniciar 5anHour automáticamente al encender el equipo"
+                                           FontSize="12"
+                                           Foreground="#0CBC8C"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                            <controls:RectangularSwitch x:Name="StartWithSystemSwitch"
+                                                        Grid.Column="1"
+                                                        VerticalAlignment="Center"
+                                                        CheckedChanged="OnStartWithSystemSwitchChanged" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 6. SECCIÓN: EJERCICIOS (Lista de los 5 ejercicios con botón ▶️ verde) -->
+                <Border x:Name="ExercisesCard"
+                        CornerRadius="16"
+                        Background="White"
+                        BorderBrush="#0CBC8C"
+                        BorderThickness="1.5"
+                        Padding="16"
+                        Margin="0,0,0,8">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.08" Color="Black" />
+                    </Border.Effect>
+                    <StackPanel>
+                        <TextBlock Text="Ejercicios"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   Margin="0,0,0,12" />
+
+                        <StackPanel x:Name="ExercisesListPanel" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ====================================================================
+             CAPA 2: PANTALLA DE ONBOARDING (5 PASOS) - Idéntica a OnboardingScreen.kt
+             ==================================================================== -->
+        <Grid x:Name="OnboardingOverlay"
+              Background="White"
+              Visibility="Collapsed">
+            <Grid Margin="24,48,24,48">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="32" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Contenido central animado de cada una de las 5 páginas -->
+                <Grid x:Name="OnboardingContentContainer"
+                      Grid.Row="1"
+                      VerticalAlignment="Center"
+                      HorizontalAlignment="Stretch">
+
+                    <!-- Vista para páginas 1, 2, 4 y 5 (Título o Icono + Descripción) -->
+                    <StackPanel x:Name="OnboardingStandardPanel"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="16,0">
+                        <!-- Título grande "¡Hola!" (Página 1) -->
+                        <TextBlock x:Name="OnboardingTitleText"
+                                   Text="¡Hola!"
+                                   FontSize="36"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center" />
+
+                        <!-- Icono vectorial grande en verde (Páginas 2, 4 y 5: ♥, ⚡, ⏰) -->
+                        <TextBlock x:Name="OnboardingIconText"
+                                   Text="♥"
+                                   FontSize="54"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Visibility="Collapsed" />
+
+                        <!-- Párrafo descriptivo en negrita centrado -->
+                        <TextBlock x:Name="OnboardingDescText"
+                                   Text=""
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="Black"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   LineHeight="25"
+                                   Margin="0,40,0,0" />
+                    </StackPanel>
+
+                    <!-- Vista para la Página 3: Carrusel horizontal con los 5 vídeos de ejercicios -->
+                    <StackPanel x:Name="OnboardingExercisesPanel"
+                                Visibility="Collapsed"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="Los 5 ejercicios de 5anHour"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   TextAlignment="Center"
+                                   Margin="0,0,0,16" />
+
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Padding="0,0,0,8">
+                            <StackPanel x:Name="OnboardingCarouselStack"
+                                        Orientation="Horizontal" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Botón inferior del Onboarding: Flecha circular (páginas 1..4) o "¡Vamos!" (página 5) -->
+                <Grid Grid.Row="2" HorizontalAlignment="Center" Margin="0,24,0,0">
+                    <!-- Botón circular verde con flecha blanca ➔ -->
+                    <Border x:Name="OnboardingNextArrowBtn"
+                            Width="56"
+                            Height="56"
+                            CornerRadius="28"
+                            Background="#0CBC8C"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnOnboardingNextClick">
+                        <TextBlock Text="➔"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+
+                    <!-- Botón final "¡Vamos!" en la 5ª pantalla -->
+                    <Border x:Name="OnboardingFinishBtn"
+                            Width="230"
+                            Height="48"
+                            CornerRadius="8"
+                            Background="#0CBC8C"
+                            Cursor="Hand"
+                            Visibility="Collapsed"
+                            MouseLeftButtonUp="OnOnboardingFinishClick">
+                        <TextBlock Text="¡Vamos!"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ====================================================================
+             CAPA 3: MENÚ DE AJUSTES DESPLEGABLE (Esquina superior derecha)
+             Idéntico a SettingsCardContent en HomeScreen.kt
+             ==================================================================== -->
+        <Grid x:Name="SettingsOverlay" Visibility="Collapsed">
+            <!-- Fondo oscurecido al 45% que cierra el menú al hacer clic fuera -->
+            <Border Background="#73000000" MouseLeftButtonUp="OnCloseSettingsMenuClick" />
+
+            <!-- Tarjeta del menú de Ajustes (arriba a la derecha, borde verde 2px, radio 20) -->
+            <Border x:Name="SettingsCardBorder"
+                    Width="330"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,14,14,0"
+                    CornerRadius="20"
+                    Background="White"
+                    BorderBrush="#0CBC8C"
+                    BorderThickness="2"
+                    Padding="20">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.25" Color="Black" />
+                </Border.Effect>
+                <StackPanel>
+                    <!-- Cabecera: Título "Ajustes" y botón ☰ para cerrar -->
+                    <Grid Margin="0,0,0,16">
+                        <TextBlock x:Name="SettingsTitleText"
+                                   Text="Ajustes"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="Black"
+                                   VerticalAlignment="Center" />
+                        <Border Width="36"
+                                Height="36"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                MouseLeftButtonUp="OnCloseSettingsMenuClick">
+                            <TextBlock x:Name="SettingsCloseHamburgerText"
+                                       Text="☰"
+                                       FontSize="24"
+                                       FontWeight="Bold"
+                                       Foreground="Black"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Fila: Modo oscuro + RectangularSwitch -->
+                    <Grid Margin="0,0,0,18">
+                        <TextBlock x:Name="DarkModeLabelText"
+                                   Text="Modo oscuro"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="Black"
+                                   VerticalAlignment="Center" />
+                        <controls:RectangularSwitch x:Name="DarkModeSwitch"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"
+                                                    CheckedChanged="OnDarkModeSwitchChanged" />
+                    </Grid>
+
+                    <!-- Botón 1: Compartir -->
+                    <Border x:Name="ShareActionBtn"
+                            Height="52"
+                            CornerRadius="10"
+                            BorderBrush="#0CBC8C"
+                            BorderThickness="1"
+                            Background="White"
+                            Margin="0,0,0,10"
+                            ClipToBounds="True"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnShareActionClick">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#0CBC8C" CornerRadius="9,0,0,9">
+                                <TextBlock Text="🔗" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock x:Name="ShareActionText" Grid.Column="1" Text="Compartir" FontSize="15" FontWeight="Bold" Foreground="Black" VerticalAlignment="Center" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Botón 2: Contacto -->
+                    <Border x:Name="ContactActionBtn"
+                            Height="52"
+                            CornerRadius="10"
+                            BorderBrush="#0CBC8C"
+                            BorderThickness="1"
+                            Background="White"
+                            Margin="0,0,0,10"
+                            ClipToBounds="True"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnContactActionClick">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#0CBC8C" CornerRadius="9,0,0,9">
+                                <TextBlock Text="✉" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock x:Name="ContactActionText" Grid.Column="1" Text="Contacto" FontSize="15" FontWeight="Bold" Foreground="Black" VerticalAlignment="Center" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Botón 3: Acerca de -->
+                    <Border x:Name="AboutActionBtn"
+                            Height="52"
+                            CornerRadius="10"
+                            BorderBrush="#0CBC8C"
+                            BorderThickness="1"
+                            Background="White"
+                            Margin="0,0,0,10"
+                            ClipToBounds="True"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnAboutActionClick">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#0CBC8C" CornerRadius="9,0,0,9">
+                                <TextBlock Text="♥" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock x:Name="AboutActionText" Grid.Column="1" Text="Acerca de" FontSize="15" FontWeight="Bold" Foreground="Black" VerticalAlignment="Center" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Botón 4: Ayúdanos a mejorar -->
+                    <Border x:Name="SupportActionBtn"
+                            Height="52"
+                            CornerRadius="10"
+                            BorderBrush="#0CBC8C"
+                            BorderThickness="1"
+                            Background="White"
+                            ClipToBounds="True"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnSupportActionClick">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#0CBC8C" CornerRadius="9,0,0,9">
+                                <TextBlock Text="🚀" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock x:Name="SupportActionText" Grid.Column="1" Text="Ayúdanos a mejorar" FontSize="15" FontWeight="Bold" Foreground="Black" VerticalAlignment="Center" Margin="16,0,0,0" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ====================================================================
+             CAPA 4: PANTALLA "ACERCA DE 5anHour" - Idéntica a AboutScreen.kt
+             ==================================================================== -->
+        <Grid x:Name="AboutScreenOverlay"
+              Background="White"
+              Visibility="Collapsed">
+            <Grid Margin="24,36,24,36">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel HorizontalAlignment="Center" Margin="12,16,12,16">
+                        <!-- Icono de corazón grande en verde esmeralda -->
+                        <TextBlock Text="♥"
+                                   FontSize="60"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   TextAlignment="Center"
+                                   Margin="0,0,0,18" />
+
+                        <!-- Título principal "Acerca de 5anHour" -->
+                        <TextBlock Text="Acerca de 5anHour"
+                                   FontSize="30"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,28" />
+
+                        <!-- Párrafo 1 -->
+                        <TextBlock Text="5anHour ha sido creada con la misión de ayudarte a mantener un estilo de vida más activo y saludable durante tu jornada laboral en la oficina de forma rápida y sencilla."
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="Black"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   LineHeight="24"
+                                   Margin="0,0,0,20" />
+
+                        <!-- Párrafo 2 -->
+                        <TextBlock Text="Pasamos muchas horas sentados delante del ordenador, atendiendo llamadas, reuniones... y el cuerpo humano no está hecho para estar tanto tiempo sentado de manera prolongada."
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="Black"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   LineHeight="24"
+                                   Margin="0,0,0,20" />
+
+                        <!-- Párrafo 3 -->
+                        <TextBlock Text="Por eso, 5anHour está pensada para que cada hora tu dispositivo te avise de que tienes que moverte con 5 ejercicios muy sencillos y completos que mantendrán tu cuerpo activo durante tu día. Haz las repeticiones que necesites libremente ¡y aprovecha también para beber agua!"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="Black"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   LineHeight="24"
+                                   Margin="0,0,0,36" />
+
+                        <!-- Párrafo 4: Despedida ¡Cuídate! -->
+                        <TextBlock Text="¡Cuídate!"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   TextAlignment="Center" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Botón inferior "¡Entendido!" -->
+                <Border Grid.Row="1"
+                        Width="240"
+                        Height="50"
+                        CornerRadius="12"
+                        Background="#0CBC8C"
+                        HorizontalAlignment="Center"
+                        Margin="0,20,0,0"
+                        Cursor="Hand"
+                        MouseLeftButtonUp="OnCloseAboutScreenClick">
+                    <TextBlock Text="¡Entendido!"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ====================================================================
+             CAPA 5: DIÁLOGO CON RULETA VERTICAL 24H (WheelTimePickerDialog)
+             Idéntico a WheelTimePickerDialog en HomeScreen.kt
+             ==================================================================== -->
+        <Grid x:Name="TimePickerOverlay" Visibility="Collapsed">
+            <Border Background="#73000000" MouseLeftButtonUp="OnCancelTimePickerClick" />
+
+            <Border Width="330"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    CornerRadius="20"
+                    Background="White"
+                    Padding="24">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.28" Color="Black" />
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Stretch">
+                    <TextBlock Text="Seleccionar Hora"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="Black"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,20" />
+
+                    <!-- Dos columnas de ruleta vertical (Horas : Minutos) con barra gris central -->
+                    <Grid HorizontalAlignment="Center" Height="132">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="32" />
+                            <ColumnDefinition Width="80" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Barra gris de resaltado central para Horas -->
+                        <Border Grid.Column="0"
+                                Height="44"
+                                VerticalAlignment="Center"
+                                CornerRadius="10"
+                                Background="#F2F2F2" />
+
+                        <!-- Ruleta Horas (00..23) -->
+                        <Grid Grid.Column="0"
+                              Cursor="Hand"
+                              Background="Transparent"
+                              MouseWheel="OnHourWheelScroll">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="44" />
+                                <RowDefinition Height="44" />
+                                <RowDefinition Height="44" />
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" MouseLeftButtonUp="OnPrevHourClick" Background="Transparent">
+                                <TextBlock x:Name="HourPrevText" Text="07" FontSize="16" Foreground="#66888888" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Grid.Row="1">
+                                <TextBlock x:Name="HourSelectedText" Text="08" FontSize="22" FontWeight="Bold" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Grid.Row="2" MouseLeftButtonUp="OnNextHourClick" Background="Transparent">
+                                <TextBlock x:Name="HourNextText" Text="09" FontSize="16" Foreground="#66888888" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Dos puntos separadores -->
+                        <TextBlock Grid.Column="1"
+                                   Text=":"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="Black"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+
+                        <!-- Barra gris de resaltado central para Minutos -->
+                        <Border Grid.Column="2"
+                                Height="44"
+                                VerticalAlignment="Center"
+                                CornerRadius="10"
+                                Background="#F2F2F2" />
+
+                        <!-- Ruleta Minutos (00..59) -->
+                        <Grid Grid.Column="2"
+                              Cursor="Hand"
+                              Background="Transparent"
+                              MouseWheel="OnMinuteWheelScroll">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="44" />
+                                <RowDefinition Height="44" />
+                                <RowDefinition Height="44" />
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" MouseLeftButtonUp="OnPrevMinuteClick" Background="Transparent">
+                                <TextBlock x:Name="MinutePrevText" Text="59" FontSize="16" Foreground="#66888888" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Grid.Row="1">
+                                <TextBlock x:Name="MinuteSelectedText" Text="00" FontSize="22" FontWeight="Bold" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Grid.Row="2" MouseLeftButtonUp="OnNextMinuteClick" Background="Transparent">
+                                <TextBlock x:Name="MinuteNextText" Text="01" FontSize="16" Foreground="#66888888" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Botones inferiores: Cancelar y OK -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                Margin="0,24,0,0">
+                        <Border Padding="12,6"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                MouseLeftButtonUp="OnCancelTimePickerClick">
+                            <TextBlock Text="Cancelar"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="Gray" />
+                        </Border>
+                        <Border Padding="12,6"
+                                Margin="8,0,0,0"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                MouseLeftButtonUp="OnConfirmTimePickerClick">
+                            <TextBlock Text="OK"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="#0CBC8C" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ====================================================================
+             CAPA 6: DIÁLOGO EMERGENTE DE VÍDEO DE EJERCICIO (ExerciseVideoDialog)
+             Idéntico a ExerciseVideoDialog en HomeScreen.kt
+             ==================================================================== -->
+        <Grid x:Name="ExerciseVideoOverlay" Visibility="Collapsed">
+            <Border Background="#73000000" MouseLeftButtonUp="OnCloseExerciseVideoClick" />
+
+            <Border Width="480"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    CornerRadius="20"
+                    Background="White"
+                    BorderBrush="#0CBC8C"
+                    BorderThickness="2"
+                    Padding="20">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.28" Color="Black" />
+                </Border.Effect>
+                <StackPanel>
+                    <!-- Cabecera: Título del ejercicio y botón ✕ -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="VideoDialogTitleText"
+                                   Grid.Column="0"
+                                   Text="Rotación de cuello"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                        <Border Grid.Column="1"
+                                Width="32"
+                                Height="32"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                MouseLeftButtonUp="OnCloseExerciseVideoClick">
+                            <TextBlock Text="✕"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="Black"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Reproductor nativo de vídeo MP4 (1920x1080) completo y centrado con Stretch="Uniform" -->
+                    <Border Height="260"
+                            CornerRadius="12"
+                            Background="White"
+                            BorderBrush="#E6F4F1"
+                            BorderThickness="1"
+                            ClipToBounds="True">
+                        <MediaElement x:Name="DialogVideoPlayer"
+                                      LoadedBehavior="Manual"
+                                      UnloadedBehavior="Stop"
+                                      IsMuted="True"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      MediaEnded="OnDialogVideoEnded" />
+                    </Border>
+
+                    <!-- Botón inferior "Cerrar" -->
+                    <Border HorizontalAlignment="Center"
+                            Margin="0,16,0,0"
+                            Padding="16,6"
+                            Cursor="Hand"
+                            Background="Transparent"
+                            MouseLeftButtonUp="OnCloseExerciseVideoClick">
+                        <TextBlock Text="Cerrar"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C" />
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ====================================================================
+             CAPA 7: SELECTOR DE TONO DE NOTIFICACIÓN NATIVO DE WINDOWS
+             ==================================================================== -->
+        <Grid x:Name="SoundPickerOverlay" Visibility="Collapsed">
+            <Border Background="#73000000" MouseLeftButtonUp="OnCloseSoundPickerClick" />
+
+            <Border Width="330"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    CornerRadius="20"
+                    Background="White"
+                    BorderBrush="#0CBC8C"
+                    BorderThickness="2"
+                    Padding="20">
+                <StackPanel>
+                    <TextBlock Text="Seleccionar tono para 5anHour"
+                               FontSize="17"
+                               FontWeight="Bold"
+                               Foreground="#0CBC8C"
+                               Margin="0,0,0,14" />
+
+                    <StackPanel x:Name="SoundOptionsPanel" />
+
+                    <Border HorizontalAlignment="Right"
+                            Margin="0,12,0,0"
+                            Padding="12,6"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnCloseSoundPickerClick">
+                        <TextBlock Text="Listo"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C" />
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ====================================================================
+             CAPA 8: MODAL "AYÚDANOS A MEJORAR" (PayPal Donate y Buy me a coffee)
+             Reproduce los dos botones oficiales de SupportSection.tsx de 5anHourWeb
+             ==================================================================== -->
+        <Grid x:Name="SupportOverlay" Visibility="Collapsed">
+            <Border x:Name="SupportBackdropBorder"
+                    Background="#73000000"
+                    MouseLeftButtonUp="OnCloseSupportOverlayClick" />
+
+            <Border x:Name="SupportCardBorder"
+                    Width="370"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    CornerRadius="20"
+                    Background="White"
+                    BorderBrush="#0CBC8C"
+                    BorderThickness="2"
+                    Padding="24"
+                    RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="SupportCardScale" ScaleX="1" ScaleY="1" />
+                </Border.RenderTransform>
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.28" Color="Black" />
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Stretch">
+                    <!-- Cabecera: Título y botón ✕ -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="Ayúdanos a mejorar"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C"
+                                   VerticalAlignment="Center" />
+                        <Border Grid.Column="1"
+                                Width="32"
+                                Height="32"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                MouseLeftButtonUp="OnCloseSupportOverlayClick">
+                            <TextBlock Text="✕"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="Black"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Texto de agradecimiento -->
+                    <TextBlock Text="Si 5anHour te ayuda y te apetece echar una mano para que el proyecto siga vivo, puedes apoyarnos con cualquiera de estas dos opciones. ¡Muchas gracias!"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="#333333"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               LineHeight="20"
+                               Margin="0,0,0,20" />
+
+                    <!-- OPCIÓN 1: Botón oficial PayPal DONATE (#003087 con la doble P vectorial) -->
+                    <Border Height="62"
+                            CornerRadius="14"
+                            Background="#003087"
+                            Margin="0,0,0,14"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnPaypalDonateClick">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.2" Color="Black" />
+                        </Border.Effect>
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <!-- Logotipo vectorial de la doble P de PayPal (idéntico al SVG de SupportSection.tsx) -->
+                            <Viewbox Width="34" Height="34" Margin="0,0,12,0">
+                                <Canvas Width="48" Height="48">
+                                    <Path Fill="#60CDFF" Data="M35.4 15.8c-.4 5.8-4.6 9.8-11.2 9.8h-2.8l-1.9 11.8h-6.2l1.2-7.6 2.6-16.4h8.6c5.8 0 10.1 1.6 9.7 2.4z" />
+                                    <Path Fill="#FFFFFF" Data="M31.6 10.5c-1.1-1.3-3.3-2-6.4-2H14.8c-.9 0-1.7.7-1.8 1.6L8.2 40.3c-.1.7.4 1.3 1.1 1.3h6.6l1.7-10.6-.1.3c.1-.9.9-1.6 1.8-1.6h3.8c7.4 0 13.1-3 14.8-11.7.7-3.4.1-6.1-1.8-7.5z" />
+                                    <Path Fill="#009CDE" Data="M19.3 18.8l-1.7 10.9h3.8c7.4 0 13.1-3 14.8-11.7.3-1.4.3-2.6.2-3.7-1.6-.9-4.1-1.4-7.2-1.4h-7.8c-1 0-1.9.8-2.1 1.9z" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Text="DONATE"
+                                       FontSize="20"
+                                       FontWeight="ExtraBold"
+                                       Foreground="White"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- OPCIÓN 2: Botón oficial Buy me a coffee (#FFDD00 con borde negro y vaso de café vectorial) -->
+                    <Border Height="62"
+                            CornerRadius="14"
+                            Background="#FFDD00"
+                            BorderBrush="#111111"
+                            BorderThickness="3"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="OnBuyMeACoffeeClick">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.16" Color="Black" />
+                        </Border.Effect>
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <!-- Vaso de café vectorial (idéntico al SVG de SupportSection.tsx) -->
+                            <Viewbox Width="34" Height="34" Margin="0,0,12,0">
+                                <Canvas Width="64" Height="64">
+                                    <Path Data="M16 14h32l3 6H13l3-6z" Fill="#FFFFFF" Stroke="#1A1A1A" StrokeThickness="3.2" StrokeLineJoin="Round" />
+                                    <Rectangle Canvas.Left="11" Canvas.Top="19" Width="42" Height="6" RadiusX="2" RadiusY="2" Fill="#FFFFFF" Stroke="#1A1A1A" StrokeThickness="3.2" />
+                                    <Path Data="M15 25h34l-4 31a4 4 0 0 1-4 3.5H23a4 4 0 0 1-4-3.5L15 25z" Fill="#FFFFFF" Stroke="#1A1A1A" StrokeThickness="3.2" StrokeLineJoin="Round" />
+                                    <Polygon Points="16.5,35 47.5,35 46,47 18,47" Fill="#FFDD00" Stroke="#1A1A1A" StrokeThickness="3" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Text="Buy me a coffee"
+                                       FontSize="20"
+                                       FontWeight="Bold"
+                                       FontStyle="Italic"
+                                       Foreground="#111111"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Botón inferior "Cerrar" -->
+                    <Border HorizontalAlignment="Center"
+                            Margin="0,16,0,0"
+                            Padding="16,6"
+                            Cursor="Hand"
+                            Background="Transparent"
+                            MouseLeftButtonUp="OnCloseSupportOverlayClick">
+                        <TextBlock Text="Cerrar"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="#0CBC8C" />
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ====================================================================
+             CAPA 9: MENSAJE TOAST INFERIOR (Equivalente a Toast.makeText en Android)
+             ==================================================================== -->
+        <Border x:Name="InAppToastBorder"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Center"
+                Margin="20,0,20,24"
+                CornerRadius="20"
+                Background="#E6222222"
+                Padding="18,10"
+                Visibility="Collapsed"
+                IsHitTestVisible="False">
+            <TextBlock x:Name="InAppToastText"
+                       Text=""
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="White"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center" />
+        </Border>
+
+    </Grid>
+</Window>
+

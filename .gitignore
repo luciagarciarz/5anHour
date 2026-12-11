@@ -1,0 +1,17 @@
+# Carpetas de compilación de C# y .NET
+bin/
+obj/
+publish/
+
+# Archivos temporales de Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Documentación interna y guía personal (no subir al repositorio público)
+AGENTS.md
+docs/guias_de_estudio_windows.md
+

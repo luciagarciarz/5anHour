@@ -1,0 +1,52 @@
+<!-- ============================================================================
+     CONFIGURACIÓN GLOBAL VISUAL DE LA APP (App.xaml)
+     ============================================================================
+     ¿QUÉ ES ESTE ARCHIVO?
+     En Android tenías tres archivos dentro de 'ui/theme/':
+       - 'Color.kt' (donde definías EmeraldGreen = #0CBC8C)
+       - 'Type.kt'  (donde cargabas la fuente Poppins)
+       - 'Theme.kt' (donde aplicabas el tema a toda la app)
+
+     En WPF (Windows), todo eso vive centralizado aquí en 'App.xaml'.
+     Todo lo que pongamos dentro de <Application.Resources> estará disponible
+     en cualquier pantalla o componente de la aplicación.
+     ============================================================================ -->
+<Application x:Class="FiveAnHourWindows.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <!-- Nota sobre los atributos de arriba:
+         - x:Class="FiveAnHourWindows.App": Conecta este diseño XAML con su archivo lógico 'App.xaml.cs'.
+         - xmlns="...": Importa el vocabulario estándar de controles visuales de Microsoft WPF.
+         - StartupUri="MainWindow.xaml": Le dice a Windows qué ventana debe abrir primero al hacer
+           doble clic en '5anHour.exe' (es como el 'intent-filter MAIN / LAUNCHER' del AndroidManifest.xml). -->
+
+    <Application.Resources>
+
+        <!-- ====================================================================
+             1. TIPOGRAFÍA LOCAL POPPINS (Idéntica a Type.kt, 100% offline)
+             ====================================================================
+             'pack://application:,,,/Assets/Fonts/#Poppins' es la ruta interna especial
+             de WPF para leer la fuente incrustada dentro del propio archivo .exe sin
+             depender de que el usuario tenga la fuente Poppins instalada en su Windows. -->
+        <FontFamily x:Key="PoppinsFont">pack://application:,,,/Assets/Fonts/#Poppins</FontFamily>
+
+        <!-- ====================================================================
+             2. ESTILOS GLOBALES AUTOMÁTICOS (<Style>)
+             ====================================================================
+             Al definir un <Style TargetType="{x:Type TextBlock}"> sin ponerle nombre (x:Key),
+             WPF aplica automáticamente la fuente Poppins a TODOS los textos (<TextBlock>)
+             de toda la aplicación sin tener que repetirlo uno por uno. -->
+        <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="FontFamily" Value="{StaticResource PoppinsFont}" />
+        </Style>
+
+        <!-- Estilo minimalista para que las barras de scroll verticales/horizontales sean finas y discretas -->
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+
+    </Application.Resources>
+</Application>
